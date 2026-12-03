@@ -1,62 +1,65 @@
 # 🐍 PyDeck
 
-**PyDeck** ist ein schlankes, lokales Webinterface zum **Starten, Dokumentieren und Verwalten** deiner Python-Scripte – komplett offline und **ohne externe Abhängigkeiten** (nur die Python-Standardbibliothek).
+*English* | [Deutsch](README.de.md)
 
-Du startest es mit einem Doppelklick, und im Browser siehst du alle deine Scripte, wofür sie da sind, welche Funktionen sie haben und wie man sie benutzt – und kannst sie direkt ausführen.
+**PyDeck** is a lightweight, local web interface to **run, document and manage** your Python scripts — fully offline and with **no external dependencies** (standard library only).
+
+Start it with a double-click and, in your browser, you see all your scripts, what they are for, which functions they have and how to use them — and you can run them right away.
 
 ---
 
 ## ✨ Features
 
-- **Script-Übersicht** – findet automatisch alle `.py`-Dateien im Ordner (inkl. Unterordner), gruppiert nach Verzeichnis, mit Suche.
-- **Automatische Doku** – zeigt pro Script Beschreibung (aus Docstring/Kommentaren), Funktionen, Klassen und erkannte Kommandozeilen-Argumente.
-- **Eigene Beschreibungen** – Script- und Funktionsbeschreibungen manuell überschreiben (die `.py`-Dateien bleiben unverändert).
-- **Starten mit Live-Ausgabe** – Scripte per Klick ausführen, Ausgabe in Echtzeit, Argumente mitgeben, interaktive Eingaben möglich, Stop-Knopf.
-- **Argument-Vorlagen** – häufige Aufrufe pro Script speichern.
-- **Syntax-Highlighting** – farbige Code-Ansicht **und** ein Editor mit Live-Highlighting (serverseitig via `tokenize`).
-- **Code bearbeiten** – direkt im Browser, mit automatischem Backup, Suchen/Ersetzen und Syntax-Prüfung vor dem Speichern.
-- **Volltext-Codesuche** über alle Scripte.
-- **Datei-Verwaltung** – Scripte anlegen, umbenennen, duplizieren, löschen (mit Sicherung).
-- **Paket-/Import-Check** – zeigt benötigte externe Pakete und ob sie installiert sind; fehlende per Klick via `pip` installieren.
-- **Dashboard** – Kennzahlen, Verteilung nach Ordner, zuletzt geänderte Scripte, Lauf-Historie (Exit-Code & Dauer).
-- **Prozess-Panel** – alle laufenden Scripte mit Stop-Knopf.
-- **Tags & Filter**, **Favoriten**, **zuletzt genutzt**.
-- **Log** kopieren oder als `.txt` speichern.
-- **Einstellungsseite** – Scripte-Ordner, ausgeschlossene Ordner, Port und Python-Interpreter konfigurieren.
-- **Neustart-Button** – startet die App neu, ohne manuell Beenden/Starten.
+- **Script overview** – automatically finds all `.py` files in the folder (incl. subfolders), grouped by directory, with search.
+- **Automatic docs** – shows a description per script (from docstring/comments), functions, classes and detected command-line arguments.
+- **Custom descriptions** – override script and function descriptions manually (your `.py` files stay untouched).
+- **Run with live output** – execute scripts with a click, output in real time, pass arguments, interactive input supported, stop button.
+- **Argument presets** – save frequent invocations per script.
+- **Syntax highlighting** – colored source view **and** an editor with live highlighting (server-side via `tokenize`).
+- **Edit code** – directly in the browser, with automatic backup, find/replace and a syntax check before saving.
+- **Full-text code search** across all scripts.
+- **File management** – create, rename, duplicate, delete scripts (with backup).
+- **Package / import check** – shows required third-party packages and whether they are installed; install missing ones via `pip` with one click.
+- **Dashboard** – key metrics, distribution by folder, recently changed scripts, run history (exit code & duration).
+- **Process panel** – all running scripts with a stop button.
+- **Tags & filter**, **favorites**, **recently used**.
+- **Log** – copy the console output or save it as `.txt`.
+- **Settings page** – configure the scripts folder, excluded folders, port, Python interpreter and language.
+- **Restart button** – restarts the app without manual stop/start.
+- **Language** – interface available in English and German, switchable in settings.
 
 ---
 
 ## 🚀 Installation & Start
 
-Voraussetzung: **Python 3.8+** (keine weiteren Pakete nötig).
+Requirement: **Python 3.8+** (no further packages needed).
 
 ```bash
 python app.py
 ```
 
-Oder unter Windows: **Doppelklick auf `start.bat`**.
+Or on Windows: **double-click `start.bat`**.
 
-Danach öffnet sich der Browser automatisch unter:
+The browser then opens automatically at:
 
 ```
 http://127.0.0.1:8765
 ```
 
-Standardmäßig verwaltet PyDeck den **übergeordneten Ordner**. Den Pfad kannst du jederzeit in den **Einstellungen** ändern.
+By default PyDeck manages the **parent folder**. You can change the path anytime in the **settings**.
 
 ---
 
-## 🔒 Hinweise
+## 🔒 Notes
 
-- Läuft rein **lokal** (nur über `127.0.0.1` erreichbar).
-- Lokale Daten (Favoriten, Beschreibungen, Tags, Historie, Einstellungen) liegen in `store.json` / `settings.json` und sind via `.gitignore` ausgeschlossen.
-- `pip install` wird ausschließlich auf deinen expliziten Klick hin ausgeführt.
+- Runs purely **locally** (reachable only via `127.0.0.1`).
+- Local data (favorites, descriptions, tags, history, settings) lives in `store.json` / `settings.json` and is excluded via `.gitignore`.
+- `pip install` is only ever run on your explicit click.
 
 ---
 
-## 📄 Lizenz
+## 📄 License
 
 [MIT](LICENSE) © 2026 **Rene Ingenpaß**
 
-Bei Nutzung oder Weitergabe muss der Copyright-Hinweis erhalten bleiben.
+When using or redistributing, the copyright notice must be retained.
