@@ -1,0 +1,67 @@
+Python Verwaltung – lokales Webinterface
+========================================
+
+Starten:
+  - Doppelklick auf  start.bat
+  (oder in der Eingabeaufforderung:  python app.py)
+
+Danach oeffnet sich automatisch der Browser:
+  http://127.0.0.1:8765
+
+Was es kann:
+  - Listet alle .py-Scripte in F:\Python (inkl. Unterordner) auf
+  - Zeigt pro Script automatisch:
+      * wofuer es da ist   (aus Docstring / Kommentarkopf)
+      * die Funktionen und Klassen
+      * die Nutzung         (erkannte --argumente mit Hilfetext)
+      * ob es interaktiv ist (input) oder direkt startbar
+  - Startet Scripte per Klick mit Live-Ausgabe im Browser
+  - Argumente koennen mitgegeben werden (Feld "Argumente", z.B. --help)
+  - Stoppen-Button; bei interaktiven Scripten Eingaben moeglich
+  - "Quellcode anzeigen" pro Script
+
+Einstellungen (oben in app.py):
+  PORT          = 8765
+  EXCLUDE_DIRS  = ignorierte Ordner (sqlmap, esptool, hashcat, venv, ...)
+
+Hinweis: Laeuft nur lokal (nur 127.0.0.1 erreichbar).
+Kein pip / keine Zusatzpakete noetig – nur Python selbst.
+
+Neu:
+  - ⭐ Favoriten  : Stern neben jedem Script anklicken -> erscheint oben.
+  - 🕘 Zuletzt    : automatisch gefuellt beim Starten eines Scripts.
+  - 💾 Vorlagen   : Argumente eintippen -> "Vorlage" speichert sie pro Script.
+                    Klick auf eine Vorlage uebernimmt sie, ✕ loescht sie.
+  Gespeichert in store.json (im Ordner _script_manager).
+  - 🎨 "Quellcode anzeigen" zeigt den Code jetzt farbig (Syntax-Highlighting,
+        VS-Code-Dark-Stil) mit Zeilennummern - ohne Zusatzpakete.
+  - ✏️ Beschreibung bearbeiten: In der Script-Ansicht unter "Wofuer ist das
+        Script?" auf "Bearbeiten" -> eigener Text wird in store.json gespeichert
+        (deine .py-Dateien bleiben unveraendert). "Code-Beschreibung" setzt zurueck.
+  - 📊 Dashboard (oben im Header): Kennzahlen, Scripte pro Ordner, zuletzt
+        geaendert, Favoriten/zuletzt genutzt und eine Liste der Scripte OHNE
+        Beschreibung (zum schnellen Dokumentieren anklickbar).
+  - ✏️ Code bearbeiten: Im Startbereich "Code bearbeiten" -> Editor, dann
+        "Speichern". Vor jedem Speichern wird automatisch eine Sicherung unter
+        _script_manager/_backups/<datei>.<zeitstempel>.bak abgelegt.
+  - 📂 Ordner öffnen: Button beim Script oeffnet den Explorer und markiert die
+        Datei. "📂 Ordner" oben im Header oeffnet den Hauptordner (F:\Python).
+  - 🔄 Neu laden (Header): liest den Ordner neu ein, ohne Seiten-Reload -
+        damit erscheinen neu hinzugefuegte .py-Dateien sofort.
+  - ⟳ Neustart (Header): startet die App komplett neu (z.B. nach Aenderung an
+        app.py). start.bat faehrt dank Neustart-Schleife automatisch wieder hoch,
+        die Seite verbindet sich selbst wieder. Kein manuelles Beenden noetig.
+        Zum echten Beenden: Konsolenfenster schliessen.
+
+Grosses Update:
+  - 🔎 Codesuche (Header): Volltextsuche ueber alle Scripte, Treffer anklicken.
+  - ➕ Neu (Header): neues Script anlegen (Vorlage). In der Script-Ansicht:
+        Umbenennen / Duplizieren / Loeschen (mit Sicherung in _backups).
+  - 📦 Benoetigte Pakete: zeigt externe Importe + ob installiert; Button
+        "Fehlende installieren" fuehrt pip aus (Ausgabe live in der Konsole).
+  - ✅ Syntax-Check: beim Speichern wird der Code geprueft; bei Fehlern Nachfrage.
+        Im Editor zusaetzlich: Suchen/Ersetzen und "Pruefen"-Button.
+  - 🕘 Lauf-Historie: im Dashboard, mit Zeitpunkt, Dauer und Exit-Code.
+  - ⚙️ Prozesse (Header): zeigt laufende Scripte mit Stop-Knopf (Zahl im Button).
+  - 🏷️ Tags: pro Script vergeben; Filterleiste oben in der Liste.
+  - 📋/💾 Log: Konsolenausgabe kopieren oder als .txt speichern.

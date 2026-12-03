@@ -1,0 +1,7 @@
+# Lokale Daten der App (nicht ins Repo)
+store.json
+settings.json
+.restart
+_backups/
+__pycache__/
+*.pyc
