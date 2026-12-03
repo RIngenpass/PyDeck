@@ -65,3 +65,5 @@ Grosses Update:
   - ⚙️ Prozesse (Header): zeigt laufende Scripte mit Stop-Knopf (Zahl im Button).
   - 🏷️ Tags: pro Script vergeben; Filterleiste oben in der Liste.
   - 📋/💾 Log: Konsolenausgabe kopieren oder als .txt speichern.
+  - 🌐 Sprache (Einstellungen): Oberflaeche auf Deutsch oder Englisch umstellbar.
+        Auswahl unter 🛠 Einstellungen -> Sprache; die Seite laedt danach neu.

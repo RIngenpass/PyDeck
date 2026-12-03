@@ -623,6 +623,7 @@ def get_settings():
     return {"base_dir": BASE_DIR, "default_base_dir": DEFAULT_BASE_DIR,
             "port": PORT, "python": PYTHON,
             "exclude_extra": s.get("exclude_extra", []),
+            "lang": s.get("lang", "de"),
             "base_valid": os.path.isdir(BASE_DIR)}
 
 
@@ -649,6 +650,9 @@ def set_settings(body):
     ex = body.get("exclude_extra")
     if ex is not None:
         s["exclude_extra"] = [x.strip() for x in ex if x and x.strip()]
+    lg = body.get("lang")
+    if lg in ("de", "en"):
+        s["lang"] = lg
     save_settings(s)
     apply_settings()
     return {"ok": True, "restart_needed": restart, "base_dir": BASE_DIR}
@@ -1160,6 +1164,78 @@ PAGE = r"""<!DOCTYPE html>
 <script>
 let SCRIPTS = [], STORE = {favorites:[],recent:[],presets:{},descriptions:{},tags:{},history:[],func_desc:{}}, CURRENT = null, CURRENT_META = null, TAGFILTER = null, RUNID = null, ES = null, PROCITV=null, PROCVIEW=null;
 
+let LANG="de";
+const EN={
+"🐍 Python Verwaltung":"🐍 Python Manager",
+"📋 Scripte":"📋 Scripts","📂 Ordner":"📂 Folder","🔄 Neu laden":"🔄 Reload",
+"⚙️ Prozesse":"⚙️ Processes","🛠 Einstellungen":"🛠 Settings","⟳ Neustart":"⟳ Restart",
+"➕ Neu":"➕ New","🔎 Codesuche":"🔎 Code search","Scripte":"scripts",
+"Suchen (Name / Beschreibung)…":"Search (name / description)…",
+"Waehle links ein Script aus.":"Select a script on the left.",
+"⭐ Favoriten":"⭐ Favorites","🕘 Zuletzt genutzt":"🕘 Recently used",
+"📁 (Hauptordner)":"📁 (Main folder)","(Hauptordner)":"(Main folder)","keine Beschreibung":"no description",
+"direkt startbar":"directly runnable","CLI-Argumente":"CLI arguments","interaktiv (Eingaben)":"interactive (input)",
+"Pflicht":"required","eigene Beschreibung":"custom description","eigen":"custom",
+"✏️ Umbenennen":"✏️ Rename","⧉ Duplizieren":"⧉ Duplicate","🗑 Löschen":"🗑 Delete",
+"Wofür ist das Script?":"What is this script for?","📦 Benötigte Pakete":"📦 Required packages",
+"lädt…":"loading…","Nutzung – Kommandozeilen-Argumente":"Usage – command-line arguments",
+"Funktionen":"Functions","Klassen":"Classes","Starten":"Run",
+"Option":"Option","Hilfe":"Help","Standard":"Default","Funktion":"Function",
+"Beschreibung":"Description","Klasse":"Class","Methoden":"Methods",
+"Keine Beschreibung vorhanden.":"No description yet.","Keine Beschreibung im Code gefunden.":"No description found in the code.",
+"✏️ Bearbeiten":"✏️ Edit","↺ Code-Beschreibung":"↺ Code description","💾 Speichern":"💾 Save","Abbrechen":"Cancel",
+"Argumente (optional), z.B. --help":"Arguments (optional), e.g. --help","💾 Vorlage":"💾 Preset",
+"▶ Starten":"▶ Run","■ Stoppen":"■ Stop","bereit":"ready","läuft…":"running…",
+"Eingabe an das laufende Script…":"Input to the running script…","Senden":"Send",
+"👁 Quellcode":"👁 Source","✏️ Code bearbeiten":"✏️ Edit code","📂 Ordner öffnen":"📂 Open folder",
+"📋 Log kopieren":"📋 Copy log","💾 Log speichern":"💾 Save log","(ohne Argumente)":"(no arguments)",
+"Suchen":"Search","Ersetzen":"Replace","Alle ersetzen":"Replace all","✅ Prüfen":"✅ Check",
+"✓ kein Syntaxfehler":"✓ no syntax error","nicht gefunden":"not found","ersetzt":"replaced",
+"📊 Dashboard":"📊 Dashboard","mit CLI-Argumenten":"with CLI arguments","Ordner":"folders",
+"ohne Beschreibung":"without description","Scripte pro Ordner":"Scripts per folder",
+"Zuletzt geändert":"Recently changed","Ohne Beschreibung – zum Dokumentieren":"Without description – to document",
+"🕘 Lauf-Historie (Exit-Code · Dauer)":"🕘 Run history (exit code · duration)","noch keine":"none yet",
+"Alle Scripte haben eine Beschreibung 🎉":"All scripts have a description 🎉",
+"Nur Standardbibliothek – nichts zu installieren.":"Standard library only – nothing to install.",
+"Alle Pakete vorhanden ✓":"All packages present ✓",
+"Text in allen Scripten suchen (min. 2 Zeichen)…":"Search text across all scripts (min. 2 characters)…",
+"Tippe einen Suchbegriff ein.":"Type a search term.","min. 2 Zeichen":"min. 2 characters",
+"keine Treffer":"no hits","Treffer":"hits","⚙️ Laufende Prozesse":"⚙️ Running processes",
+"Kein Script läuft gerade.":"No script is running.","■ Stop":"■ Stop",
+"gespeichert ✓":"saved ✓","Log kopiert":"Log copied","nicht gespeichert (Syntaxfehler)":"not saved (syntax error)",
+"gespeichert":"saved","Scripte-Ordner":"Scripts folder","Standard: ":"Default: ",
+"Pfadänderung wirkt sofort (Liste wird neu geladen).":"Path change takes effect immediately (list reloads).",
+"Zusätzlich ausgeschlossene Ordner (kommagetrennt)":"Additionally excluded folders (comma-separated)",
+"z.B. archiv, test":"e.g. archive, test","Erweitert (Neustart nötig)":"Advanced (restart required)",
+"aktueller Pfad existiert nicht!":"current path does not exist!","Script gelöscht.":"Script deleted.","Sprache":"Language",
+"⟳ Neustart läuft… die Seite verbindet sich automatisch neu.":"⟳ Restarting… the page will reconnect automatically.",
+"Neustart – bitte Seite manuell neu laden (F5).":"Restart – please reload the page manually (F5).",
+"— fertig —":"— done —","— gestoppt —":"— stopped —","— pip fertig —":"— pip done —",
+"Fehler: ":"Error: ","pip-Paket: ":"pip package: ","📦 Fehlende installieren (":"📦 Install missing (",
+"Favorit":"Favorite","Übernehmen":"Apply","Vorlage löschen":"Delete preset","Beschreibung bearbeiten":"Edit description",
+"✗ Zeile ":"✗ Line ","Syntaxfehler in Zeile ":"Syntax error on line ","Trotzdem speichern?":"Save anyway?",
+"Script wirklich löschen?":"Delete this script?","Eine Sicherung wird in _backups angelegt.":"A backup will be created in _backups.",
+"App neu starten? Die Seite lädt danach automatisch neu.":"Restart the app? The page will reload automatically.",
+"Name des neuen Scripts (z.B. mein_script.py):":"Name of the new script (e.g. my_script.py):",
+"Unterordner (leer = Hauptordner):":"Subfolder (empty = main folder):","Neuer Dateiname:":"New file name:",
+"Port oder Python geändert. Jetzt neu starten?":"Port or Python changed. Restart now?",
+" – Port/Python erst nach Neustart aktiv":" – port/Python active after restart"
+};
+function t(s){ return (LANG==="en" && EN[s]!==undefined) ? EN[s] : s; }
+const I18N_SKIP={console:1,code:1,hl:1,egutter:1,gl:1,fn:1};
+function i18nSkip(el){ while(el){ if(el.tagName==="TEXTAREA") return true; if(el.classList){ for(const c in I18N_SKIP){ if(el.classList.contains(c)) return true; } } el=el.parentElement; } return false; }
+function i18nNode(node){
+  if(node.nodeType===3){ const v=node.nodeValue; if(!v) return; const k=v.trim();
+    if(k && EN[k]!==undefined && !i18nSkip(node.parentElement)) node.nodeValue=v.replace(k,EN[k]); return; }
+  if(node.nodeType===1){ if(i18nSkip(node)) return;
+    ["placeholder","title"].forEach(a=>{ if(node.hasAttribute(a)){ const av=node.getAttribute(a),k=av.trim(); if(EN[k]!==undefined) node.setAttribute(a,av.replace(k,EN[k])); } });
+    node.childNodes.forEach(i18nNode); }
+}
+function applyLang(){ if(LANG!=="en") return; i18nNode(document.body);
+  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(i18nNode))).observe(document.body,{childList:true,subtree:true}); }
+async function init(){ try{ const s=await (await fetch("/api/settings")).json(); LANG=(s.lang==="en")?"en":"de"; }catch(e){} await load(); applyLang(); }
+
+
 function esc(s){ return (s||"").replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
 function byRel(rel){ return SCRIPTS.find(s=>s.rel===rel); }
 
@@ -1167,7 +1243,7 @@ async function load(){
   const d = await (await fetch("/api/scripts")).json();
   SCRIPTS = d.scripts; STORE = d.store;
   document.getElementById("baseLabel").textContent = d.base + "   •   " + d.python;
-  document.getElementById("count").textContent = SCRIPTS.length + " Scripte";
+  document.getElementById("count").textContent = SCRIPTS.length + " " + t("Scripte");
   render(); startProcPoll();
 }
 
@@ -1306,13 +1382,13 @@ async function run(){
   RUNID = d.id; setRunning(true);
   ES = new EventSource("/api/stream?id="+RUNID);
   ES.onmessage = e => log(JSON.parse(e.data));
-  ES.addEventListener("done", ()=>{ log("— fertig —","ok"); cleanup(); refreshStore(); });
+  ES.addEventListener("done", ()=>{ log(t("— fertig —"),"ok"); cleanup(); refreshStore(); });
   ES.onerror = ()=>cleanup();
 }
 async function stop(){
   if(!RUNID) return;
   await fetch("/api/stop",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:RUNID})});
-  log("— gestoppt —","err");
+  log(t("— gestoppt —"),"err");
 }
 async function sendin(){
   const inp = document.getElementById("sin"); if(!RUNID||!inp.value) return;
@@ -1323,7 +1399,7 @@ function setRunning(on){
   const b=document.getElementById("btnRun"), s=document.getElementById("btnStop"),
         dot=document.getElementById("dot"), st=document.getElementById("st");
   if(b)b.disabled=on; if(s)s.disabled=!on;
-  if(dot)dot.className="dot "+(on?"run":"idle"); if(st)st.textContent=on?"läuft…":"bereit";
+  if(dot)dot.className="dot "+(on?"run":"idle"); if(st)st.textContent=on?t("läuft…"):t("bereit");
 }
 function cleanup(){ if(ES){ES.close();ES=null;} RUNID=null; setRunning(false); }
 async function refreshStore(){
@@ -1366,12 +1442,12 @@ async function codeEdit(){
 async function codeSave(force){
   const ta=document.getElementById("editor"); if(!ta) return;
   const r = await (await fetch("/api/save",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:CURRENT,content:ta.value,force:!!force})})).json();
-  if(r.error){ msg("Fehler: "+r.error); return; }
+  if(r.error){ msg(t("Fehler: ")+r.error); return; }
   if(r.ok===false && r.syntax_error){
-    if(confirm("Syntaxfehler in Zeile "+r.syntax_error.line+": "+r.syntax_error.msg+"\n\nTrotzdem speichern?")) return codeSave(true);
-    msg("nicht gespeichert (Syntaxfehler)"); return;
+    if(confirm(t("Syntaxfehler in Zeile ")+r.syntax_error.line+": "+r.syntax_error.msg+"\n\n"+t("Trotzdem speichern?"))) return codeSave(true);
+    msg(t("nicht gespeichert (Syntaxfehler)")); return;
   }
-  const keep=CURRENT; await refreshStore(); await open(keep); await codeView(); msg("gespeichert ✓");
+  const keep=CURRENT; await refreshStore(); await open(keep); await codeView(); msg(t("gespeichert ✓"));
 }
 function setEdit(on){
   const sv=document.getElementById("btnSave"), cn=document.getElementById("btnCancel");
@@ -1459,7 +1535,7 @@ function renderDashboard(d){
 
 async function reloadList(){ await load(); }
 async function doRestart(){
-  if(!confirm("App neu starten? Die Seite lädt danach automatisch neu.")) return;
+  if(!confirm(t("App neu starten? Die Seite lädt danach automatisch neu."))) return;
   document.getElementById("main").innerHTML='<div class="empty">⟳ Neustart läuft… die Seite verbindet sich automatisch neu.</div>';
   try{ await fetch("/api/restart",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}); }catch(e){}
   let tries=0;
@@ -1502,7 +1578,7 @@ async function doGrep(){
   if(!d.results.length){ box.innerHTML='<span style="color:var(--muted)">keine Treffer</span>'; return; }
   box.innerHTML=d.results.map(f=>{
     const lines=f.hits.map(h=>'<div class="gl">'+h.line+':  '+esc(h.text)+'</div>').join("");
-    return '<div class="grephit"><div class="gh" onclick="open(\''+f.rel.replace(/\x27/g,"")+'\')"><span>'+esc(f.name)+' &nbsp;<span style="color:var(--muted);font-weight:400">'+esc(f.folder==="."?"":f.folder)+'</span></span><span style="color:var(--muted);font-weight:400">'+f.hits.length+' Treffer</span></div>'+lines+'</div>';
+    return '<div class="grephit"><div class="gh" onclick="open(\''+f.rel.replace(/\x27/g,"")+'\')"><span>'+esc(f.name)+' &nbsp;<span style="color:var(--muted);font-weight:400">'+esc(f.folder==="."?"":f.folder)+'</span></span><span style="color:var(--muted);font-weight:400">'+f.hits.length+' '+t('Treffer')+'</span></div>'+lines+'</div>';
   }).join("");
 }
 
@@ -1519,27 +1595,27 @@ async function renderProcs(){
 async function stopProc(id){ await fetch("/api/stop",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})}); renderProcs(); updateProcBadge(); }
 
 async function newScriptDialog(){
-  const name=prompt("Name des neuen Scripts (z.B. mein_script.py):"); if(!name) return;
-  const folder=prompt("Unterordner (leer = Hauptordner):","")||"";
+  const name=prompt(t("Name des neuen Scripts (z.B. mein_script.py):")); if(!name) return;
+  const folder=prompt(t("Unterordner (leer = Hauptordner):"),"")||"";
   const d=await (await fetch("/api/new",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,folder,template:"basic"})})).json();
-  if(d.error){ alert("Fehler: "+d.error); return; }
+  if(d.error){ alert(t("Fehler: ")+d.error); return; }
   await load(); open(d.rel);
 }
 async function renameScript(){
-  const cur=CURRENT, name=prompt("Neuer Dateiname:", cur.split("/").pop()); if(!name) return;
+  const cur=CURRENT, name=prompt(t("Neuer Dateiname:"), cur.split("/").pop()); if(!name) return;
   const d=await (await fetch("/api/rename",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:cur,name})})).json();
-  if(d.error){ alert("Fehler: "+d.error); return; }
+  if(d.error){ alert(t("Fehler: ")+d.error); return; }
   await load(); open(d.rel);
 }
 async function duplicateScript(){
   const d=await (await fetch("/api/duplicate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:CURRENT})})).json();
-  if(d.error){ alert("Fehler: "+d.error); return; }
+  if(d.error){ alert(t("Fehler: ")+d.error); return; }
   await load(); open(d.rel);
 }
 async function deleteScript(){
-  if(!confirm("Script '"+CURRENT+"' wirklich löschen?\nEine Sicherung wird in _backups angelegt.")) return;
+  if(!confirm(t("Script wirklich löschen?")+"\n"+CURRENT+"\n"+t("Eine Sicherung wird in _backups angelegt."))) return;
   const d=await (await fetch("/api/delete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:CURRENT})})).json();
-  if(d.error){ alert("Fehler: "+d.error); return; }
+  if(d.error){ alert(t("Fehler: ")+d.error); return; }
   CURRENT=null; await load(); document.getElementById("main").innerHTML='<div class="empty">Script gelöscht.</div>';
 }
 
@@ -1549,8 +1625,8 @@ async function loadImports(){
   if(d.error){ box.innerHTML='<span style="color:var(--muted)">'+esc(d.error)+'</span>'; return; }
   if(!d.modules.length){ box.innerHTML='<span style="color:var(--muted)">Nur Standardbibliothek – nichts zu installieren.</span>'; return; }
   const miss=d.modules.filter(m=>!m.installed);
-  box.innerHTML=d.modules.map(m=>'<span class="pill '+(m.installed?"ok":"no")+'" title="pip-Paket: '+esc(m.package)+'">'+esc(m.module)+(m.installed?" ✓":" ✗")+'</span>').join("")+
-    (miss.length?'<div style="margin-top:10px"><button class="small run" onclick="installMissing(['+miss.map(m=>"\x27"+m.package+"\x27").join(",")+'])">📦 Fehlende installieren ('+miss.length+')</button></div>':'<div style="margin-top:6px;color:var(--green);font-size:12px">Alle Pakete vorhanden ✓</div>');
+  box.innerHTML=d.modules.map(m=>'<span class="pill '+(m.installed?"ok":"no")+'" title="'+t('pip-Paket: ')+esc(m.package)+'">'+esc(m.module)+(m.installed?" ✓":" ✗")+'</span>').join("")+
+    (miss.length?'<div style="margin-top:10px"><button class="small run" onclick="installMissing(['+miss.map(m=>"\x27"+m.package+"\x27").join(",")+'])">'+t('📦 Fehlende installieren (')+miss.length+')</button></div>':'<div style="margin-top:6px;color:var(--green);font-size:12px">Alle Pakete vorhanden ✓</div>');
 }
 async function installMissing(pkgs){
   const d=await (await fetch("/api/pipinstall",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({modules:pkgs})})).json();
@@ -1559,11 +1635,11 @@ async function installMissing(pkgs){
   RUNID=d.id; setRunning(true); if(ES)ES.close();
   ES=new EventSource("/api/stream?id="+RUNID);
   ES.onmessage=e=>log(JSON.parse(e.data));
-  ES.addEventListener("done",()=>{ log("— pip fertig —","ok"); cleanup(); loadImports(); });
+  ES.addEventListener("done",()=>{ log(t("— pip fertig —"),"ok"); cleanup(); loadImports(); });
   ES.onerror=()=>cleanup();
 }
 
-function copyLog(){ const c=document.getElementById("con"); if(c&&navigator.clipboard){ navigator.clipboard.writeText(c.innerText); msg("Log kopiert"); } }
+function copyLog(){ const c=document.getElementById("con"); if(c&&navigator.clipboard){ navigator.clipboard.writeText(c.innerText); msg(t("Log kopiert")); } }
 function saveLog(){ const c=document.getElementById("con"); if(!c)return; const b=new Blob([c.innerText],{type:"text/plain"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=((CURRENT||"log").split("/").pop())+".log.txt"; a.click(); }
 
 function edFind(){
@@ -1573,19 +1649,19 @@ function edFind(){
     const ln=ta.value.slice(0,i).split("\n").length, lh=ta.scrollHeight/(ta.value.split("\n").length||1);
     ta.scrollTop=Math.max(0,(ln-4))*lh; ta.dispatchEvent(new Event("scroll"));
     document.getElementById("echeck").style.color=""; document.getElementById("echeck").textContent="";
-  } else { document.getElementById("echeck").textContent="nicht gefunden"; }
+  } else { document.getElementById("echeck").textContent=t("nicht gefunden"); }
 }
 function edReplaceAll(){
   const ta=document.getElementById("editor"), f=document.getElementById("findi").value, r=document.getElementById("repli").value; if(!ta||!f)return;
   const n=ta.value.split(f).length-1; ta.value=ta.value.split(f).join(r); ta.dispatchEvent(new Event("input"));
-  const e=document.getElementById("echeck"); e.style.color=""; e.textContent=n+" ersetzt";
+  const e=document.getElementById("echeck"); e.style.color=""; e.textContent=n+" "+t("ersetzt");
 }
 async function edCheck(){
   const ta=document.getElementById("editor"); if(!ta)return;
   const d=await (await fetch("/api/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({content:ta.value})})).json();
   const e=document.getElementById("echeck");
-  if(d.ok){ e.style.color="var(--green)"; e.textContent="✓ kein Syntaxfehler"; }
-  else { e.style.color="var(--red)"; e.textContent="✗ Zeile "+d.syntax_error.line+": "+d.syntax_error.msg; }
+  if(d.ok){ e.style.color="var(--green)"; e.textContent=t("✓ kein Syntaxfehler"); }
+  else { e.style.color="var(--red)"; e.textContent=t("✗ Zeile ")+d.syntax_error.line+": "+d.syntax_error.msg; }
 }
 
 function fillFuncCells(){ const fns=(CURRENT_META&&CURRENT_META.functions)||[]; fns.forEach((f,i)=>funcCell(i)); }
@@ -1617,30 +1693,34 @@ async function showSettings(){
   document.getElementById("main").innerHTML=
    '<div class="dash"><h2>🛠 Einstellungen</h2>'+
    '<div class="card"><h3>Scripte-Ordner</h3><input class="grepinput" id="setBase" value="'+esc(s.base_dir)+'">'+
-     '<div style="color:var(--muted);font-size:12px">Standard: '+esc(s.default_base_dir)+(s.base_valid?'':' · <span style="color:var(--red)">aktueller Pfad existiert nicht!</span>')+'</div>'+
+     '<div style="color:var(--muted);font-size:12px">'+t('Standard: ')+esc(s.default_base_dir)+(s.base_valid?'':' · <span style="color:var(--red)">aktueller Pfad existiert nicht!</span>')+'</div>'+
      '<div style="color:var(--muted);font-size:12px;margin-top:4px">Pfadänderung wirkt sofort (Liste wird neu geladen).</div></div>'+
    '<div class="card"><h3>Zusätzlich ausgeschlossene Ordner (kommagetrennt)</h3>'+
      '<input class="grepinput" id="setExcl" value="'+esc((s.exclude_extra||[]).join(", "))+'" placeholder="z.B. archiv, test"></div>'+
+   '<div class="card"><h3>Sprache</h3><select id="setLang" class="grepinput"><option value="de">Deutsch</option><option value="en">English</option></select></div>'+
    '<div class="card"><h3>Erweitert (Neustart nötig)</h3><div style="display:flex;gap:12px;flex-wrap:wrap">'+
        '<label style="flex:1;min-width:140px;font-size:12px;color:var(--muted)">Port<br><input class="grepinput" id="setPort" value="'+s.port+'"></label>'+
        '<label style="flex:2;min-width:220px;font-size:12px;color:var(--muted)">Python-Interpreter<br><input class="grepinput" id="setPy" value="'+esc(s.python)+'"></label>'+
      '</div></div>'+
    '<div class="desc-actions"><button class="small run" onclick="saveSettings()">💾 Speichern</button><span class="status" id="setMsg"></span></div></div>';
+  document.getElementById("setLang").value=s.lang||"de";
 }
 async function saveSettings(){
+  const newLang=document.getElementById("setLang").value;
   const body={ base_dir:document.getElementById("setBase").value, port:document.getElementById("setPort").value,
-               python:document.getElementById("setPy").value,
+               python:document.getElementById("setPy").value, lang:newLang,
                exclude_extra:document.getElementById("setExcl").value.split(",").map(x=>x.trim()).filter(Boolean) };
   const r=await (await fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})).json();
   const m=document.getElementById("setMsg");
   if(r.error){ m.style.color="var(--red)"; m.textContent=r.error; return; }
-  m.style.color="var(--green)"; m.textContent="gespeichert"+(r.restart_needed?" – Port/Python erst nach Neustart aktiv":"");
+  if(newLang!==LANG){ location.reload(); return; }
+  m.style.color="var(--green)"; m.textContent=t("gespeichert")+(r.restart_needed?t(" – Port/Python erst nach Neustart aktiv"):"");
   CURRENT=null; await load();
-  if(r.restart_needed && confirm("Port oder Python geändert. Jetzt neu starten?")) doRestart();
+  if(r.restart_needed && confirm(t("Port oder Python geändert. Jetzt neu starten?"))) doRestart();
 }
 
 document.getElementById("q").addEventListener("input", render);
-load();
+init();
 </script>
 </body>
 </html>"""
